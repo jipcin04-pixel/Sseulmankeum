@@ -23,6 +23,7 @@
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
   - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
+  - 손가락으로 확대 안 됨 (두 손가락·두 번 탭 확대 막음, 입력칸 글자는 16px 이상이라 누를 때 자동 확대도 없음)
   - 예산 입력 화면은 키패드가 자동으로 안 뜸 (숫자 칸을 누르면 뜸)
   - 첫 실행 소개: 로고를 2초 보여준 뒤 저절로 넘어가고, 게이지 설명 3장 → 예산 정하기
     (건너뛰기 없음, 사용자마다 한 번만: ssulmankum.intro 표시. 이미 기록이 있으면 안 나옴)
@@ -32,7 +33,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>쓸만큼</title>
 <meta name="theme-color" content="#F4F5F7">
 <meta name="color-scheme" content="light">
@@ -70,6 +71,7 @@
   input{font:inherit;color:inherit}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
   [hidden]{display:none !important}
+  html{touch-action:pan-x pan-y}   /* 두 손가락 확대·두 번 탭 확대 막기 (스크롤은 그대로) */
 
   .view{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 28px)}
 
@@ -801,6 +803,9 @@ else showSetup();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+// 앱처럼 쓰도록 손가락 확대 막기 (아이폰 사파리는 viewport 설정을 무시해서 제스처를 직접 막아요)
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 // 저장 공간이 부족해도 기록을 브라우저가 임의로 지우지 않도록 요청
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
