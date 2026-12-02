@@ -22,6 +22,7 @@
   - 아이폰 다크 모드에서도 밝은 화면 유지, 창 안 스크롤이 뒤 화면에 안 번지게
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
+  - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번)
 
   [같이 필요한 파일] manifest.json, sw.js, apple-touch-icon.png, icon-180/192/512.png, icon-maskable-512.png
 -->
@@ -77,7 +78,9 @@
 
   /* ── 시작 화면 ── */
   #home,#setup{min-height:100dvh;display:flex;flex-direction:column}
-  .top{display:flex;justify-content:flex-end;padding-top:10px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+  .logo{font-size:18px;font-weight:800;letter-spacing:-0.045em;line-height:1;color:var(--ink);white-space:nowrap;padding-left:2px;user-select:none;-webkit-user-select:none}
+  .logo b,.logo i{color:var(--accent);font-weight:inherit;font-style:normal}
   .link{font-size:14px;color:var(--sub);min-height:44px;padding:0 2px 0 12px;display:inline-flex;gap:2px;align-items:center}
   .link svg{width:16px;height:16px}
   .entry{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;padding-bottom:12vh}
@@ -215,6 +218,7 @@
 <main id="home" class="view" hidden>
   <div class="fuel" id="fuel" hidden><i></i></div>
   <header class="top">
+    <span class="logo" role="img" aria-label="쓸만큼"><b>쓸</b>만큼<i>.</i></span>
     <button class="link" id="toMonth" type="button">이번 달 소비 보기
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
