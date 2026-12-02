@@ -7,7 +7,7 @@
   [기본 구조]
   - 시작 화면: 금액 + 카테고리 6칸 + 메모(선택) + 지출 입력 버튼. 날짜는 오늘 자동, 눌러서 변경
   - 오른쪽 위 "이번 달 소비 보기" → 달력(날짜별 합계, 많이 쓴 날 진하게), 날짜별 내역, 카테고리별 합계
-  - 예산은 한 달 전체 하나, 1일~말일 기준. 70% 넘으면 주황, 100% 넘으면 빨강
+  - 예산은 한 달 전체 하나, 1일~말일 기준. 60% 넘으면 주황, 80% 넘으면 빨강
   - 지출만 기록, 결제수단 구분 없음. 밝은 화면 + 코발트 포인트 색
   - 기록은 이 기기에만 저장. PC·폰은 백업 내보내기/가져오기(.json)로 합치기
 
@@ -23,7 +23,8 @@
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
   - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
-  - 설정은 달력 화면 오른쪽 위 톱니바퀴: 한 달 예산 + 백업(내보내기/가져오기)
+  - 설정은 달력 화면 오른쪽 위 톱니바퀴: 한 달 예산 + 색상(코발트·딥 틸·바이올렛) + 백업(내보내기/가져오기)
+  - 경고: 60% 넘으면 주황, 80% 넘으면 빨강 (색상을 바꿔도 고정)
   - 손가락으로 확대 안 됨 (두 손가락·두 번 탭 확대 막음, 입력칸 글자는 16px 이상이라 누를 때 자동 확대도 없음)
   - 예산 입력 화면은 키패드가 자동으로 안 뜸 (숫자 칸을 누르면 뜸)
   - 첫 실행 소개: 로고를 2초 보여준 뒤 저절로 넘어가고, 게이지 설명 3장 → 예산 정하기
@@ -134,7 +135,7 @@
   .total{font-size:34px;font-weight:700;letter-spacing:-0.035em;margin-top:2px}
   .gauge{position:relative;height:8px;border-radius:4px;background:var(--line);margin:16px 0 10px;overflow:visible}
   .gauge i{display:block;height:100%;border-radius:4px;background:var(--state,var(--accent));transition:width .6s cubic-bezier(.2,.8,.2,1)}
-  .gauge b{position:absolute;left:70%;top:-4px;bottom:-4px;width:2px;background:var(--surface);border-left:1px solid var(--faint)}
+  .gauge b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--surface);border-left:1px solid var(--faint)}
   .gline{display:flex;justify-content:space-between;font-size:14px}
   .gline strong{color:var(--state-text,var(--accent));font-weight:700}
   .note{font-size:13px;color:var(--sub);margin-top:6px}
@@ -183,6 +184,11 @@
   .sheet .set{border-top:0;padding-top:4px}
   .set-block{border-top:1px solid var(--line);margin-top:6px;padding-top:14px}
   .set-block>p:first-child{font-size:15px;margin-bottom:10px}
+  .set-block+.set-block{margin-top:16px}
+  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .swatches button{height:52px;border-radius:14px;background:var(--bg);border:1.5px solid transparent;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600}
+  .swatches i{width:16px;height:16px;border-radius:50%;background:var(--c)}
+  .swatches [aria-checked="true"]{background:var(--surface);border-color:var(--c);color:var(--c)}
   .danger{height:54px;padding:0 18px;border-radius:14px;color:var(--over);background:#FBECEC;font-weight:600}
   .plain{height:54px;padding:0 18px;border-radius:14px;color:var(--sub);background:var(--bg);font-weight:600}
 
@@ -246,6 +252,7 @@
   @media (prefers-reduced-motion:reduce){*{transition:none !important}.intro *{animation:none !important}}
   @media (min-width:720px){ .entry{padding-bottom:16vh} }
 </style>
+<script>/* 고른 색상을 화면이 그려지기 전에 먼저 적용 */try{var c={teal:['#0B7A84','#E2F2F3'],violet:['#5A45D6','#EEEBFC']}[localStorage.getItem('ssulmankum.color')];if(c){document.documentElement.style.setProperty('--accent',c[0]);document.documentElement.style.setProperty('--accent-soft',c[1]);}}catch(e){}</script>
 </head>
 <body>
 
@@ -361,6 +368,14 @@
   <h3>설정</h3>
   <button class="set" id="budgetRow" type="button"><span>한 달 예산</span><span><span id="budgetVal"></span> ›</span></button>
   <div class="set-block">
+    <p>색상</p>
+    <div class="swatches" id="swatches" role="radiogroup" aria-label="색상">
+      <button type="button" role="radio" data-c="cobalt" style="--c:#2B4EE6"><i></i>코발트</button>
+      <button type="button" role="radio" data-c="teal" style="--c:#0B7A84"><i></i>딥 틸</button>
+      <button type="button" role="radio" data-c="violet" style="--c:#5A45D6"><i></i>바이올렛</button>
+    </div>
+  </div>
+  <div class="set-block">
     <p>백업</p>
     <div class="actions two">
       <button class="plain" id="exportBtn" type="button">내보내기</button>
@@ -376,7 +391,7 @@
   <h3>한 달 예산</h3>
   <div class="stack">
     <input id="bAmt" name="budget" class="field big" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="예: 1,000,000" aria-label="한 달 예산">
-    <p class="fine" style="margin-top:0">매달 1일부터 말일까지 이 금액을 기준으로 계산해요. 70%를 넘으면 주황색, 100%를 넘으면 빨간색으로 바뀌어요.</p>
+    <p class="fine" style="margin-top:0">매달 1일부터 말일까지 이 금액을 기준으로 계산해요. 60%를 넘으면 주황색, 80%를 넘으면 빨간색으로 바뀌어요.</p>
     <div class="actions">
       <button class="plain" id="bCancel" type="button">취소</button>
       <button class="primary" id="bSave" type="button">저장</button>
@@ -389,7 +404,7 @@ const CATS = ['식비','교통','구독','공과금','생활','기타'];        
 const MORE = ['카페·간식','쇼핑','의료·건강','문화·여가','경조사·선물','교육','미용','여행','기타']; // 기타를 누르면 나오는 목록
 const ALL = [...CATS.slice(0,5), ...MORE];
 const KEY = 'gagyebu.v1';   // 예전 이름 그대로 유지 (바꾸면 기존 기록을 못 읽어요)
-const WARN = 70;
+const WARN = 60, DANGER = 80;   // 60% 넘으면 주황, 80% 넘으면 빨강
 const DOW = ['일','월','화','수','목','금','토'];
 
 const $ = s => document.querySelector(s);
@@ -418,7 +433,7 @@ function load(){
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 const inMonth = (y,m) => { const p = `${y}-${pad(m)}-`; return state.expenses.filter(e => e.date.startsWith(p)); };
 const sum = list => list.reduce((a,e) => a + e.amount, 0);
-const stateClass = pct => pct >= 100 ? 'is-over' : pct >= WARN ? 'is-warn' : 'is-ok';
+const stateClass = pct => pct >= DANGER ? 'is-over' : pct >= WARN ? 'is-warn' : 'is-ok';
 function setState(el, pct){ el.classList.remove('is-ok','is-warn','is-over'); el.classList.add(stateClass(pct)); }
 
 /* ── 카테고리 칩 ── */
@@ -571,7 +586,7 @@ function renderMonth(){
   if (state.budget){
     const pct = total / state.budget * 100, remain = state.budget - total;
     setState(sm, pct);
-    h += `<div class="gauge" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="예산 사용률"><i style="width:${Math.min(pct,100)}%"></i><b title="70%"></b></div>
+    h += `<div class="gauge" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="예산 사용률"><i style="width:${Math.min(pct,100)}%"></i><b style="left:60%"></b><b style="left:80%"></b></div>
           <div class="gline"><span>예산 ${won(state.budget)}</span><strong>${Math.round(pct)}% 사용</strong></div>`;
     if (remain < 0){
       h += `<p class="note alert">예산보다 ${won(-remain)} 더 썼어요</p>`;
@@ -581,7 +596,7 @@ function renderMonth(){
         const last = new Date(vy, vm, 0).getDate(), left = last - now.getDate() + 1;
         t += ` · 남은 ${left}일 동안 하루 ${won(Math.floor(remain/left))}`;
       }
-      h += `<p class="note${pct >= WARN ? ' alert' : ''}">${pct >= WARN ? '예산의 70%를 넘었어요. ' : ''}${t}</p>`;
+      h += `<p class="note${pct >= WARN ? ' alert' : ''}">${pct >= DANGER ? '예산의 80%를 넘었어요. ' : pct >= WARN ? '예산의 60%를 넘었어요. ' : ''}${t}</p>`;
     }
   } else {
     sm.classList.remove('is-ok','is-warn','is-over');
@@ -674,6 +689,21 @@ $('#eCancel').onclick = () => editSheet.close();
 /* ── 예산 시트 ── */
 const budgetSheet = $('#budgetSheet');
 const setSheet = $('#setSheet');
+/* 색상: 코발트(기본) · 딥 틸 · 바이올렛. 주황·빨강 경고색은 고정 */
+const THEMES = { cobalt: ['#2B4EE6', '#EAEEFD'], teal: ['#0B7A84', '#E2F2F3'], violet: ['#5A45D6', '#EEEBFC'] };
+const COLOR_KEY = 'ssulmankum.color';
+function applyColor(k){
+  if (!THEMES[k]) k = 'cobalt';
+  const r = document.documentElement.style;
+  r.setProperty('--accent', THEMES[k][0]); r.setProperty('--accent-soft', THEMES[k][1]);
+  document.querySelectorAll('#swatches button').forEach(b => b.setAttribute('aria-checked', b.dataset.c === k));
+}
+let savedColor = 'cobalt'; try { savedColor = localStorage.getItem(COLOR_KEY) || 'cobalt'; } catch(e){}
+applyColor(savedColor);
+document.querySelectorAll('#swatches button').forEach(b => b.onclick = () => {
+  applyColor(b.dataset.c);
+  try { localStorage.setItem(COLOR_KEY, b.dataset.c); } catch(e){}
+});
 $('#setBtn').onclick = () => setSheet.showModal();
 function openBudget(){ $('#bAmt').value = state.budget ? comma(state.budget) : ''; budgetSheet.showModal(); }
 $('#budgetRow').onclick = () => { setSheet.close(); openBudget(); };
@@ -756,11 +786,11 @@ function startIntro(){
     const tick = now => { const p = Math.min(1, (now - t0) / ms); el.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1 && el.isConnected) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   };
-  const fill = (s, to, delay) => later(() => { const g = s.querySelector('.i-g i'); g.style.width = to + '%'; if (to >= 70) later(() => g.classList.add('warn'), 750); }, delay);
+  const fill = (s, to, delay) => later(() => { const g = s.querySelector('.i-g i'); g.style.width = to + '%'; if (to >= 60) later(() => g.classList.add('warn'), 750); }, delay);
   const COPY = [
     ['한 달에 쓸 만큼,<br>먼저 정해요', '항목마다 나누지 않아요.<br>이번 달 예산 하나만 정하면 돼요.'],
     ['쓸 때마다<br>금액만 적어요', '금액 넣고 카테고리 한 번 누르면 끝.'],
-    ['남은 만큼 보면서<br>써요', '70%를 넘으면 <b class="i-o">주황</b>, 다 쓰면 <b class="i-r">빨강</b>으로 알려줘요.']
+    ['남은 만큼 보면서<br>써요', '60%를 넘으면 <b class="i-o">주황</b>, 80%를 넘으면 <b class="i-r">빨강</b>으로 알려줘요.']
   ];
   const txt = (k, d) => `<div class="i-a" style="--d:${d}ms"><h2 class="i-h">${COPY[k][0]}</h2><p class="i-p">${COPY[k][1]}</p></div>`;
   const STEPS = [
