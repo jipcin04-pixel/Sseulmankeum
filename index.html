@@ -25,6 +25,7 @@
   - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
   - 확인용 주소: 끝에 ?test (예: sseulmankeum.pages.dev/?test). 진짜 기록과 따로, 열 때마다 처음부터
   - 설정 맨 위 '사용법 보기': 앱 화면이 스스로 움직이며 예산 정하기 → 지출 입력 → 소비 보기를 보여줌 (가운데 작은 카드, 바깥 누르면 닫힘)
+  - 달력 화면: 게이지 아래 '남은 예산', 카테고리별 아래 '남은 N일 동안 하루' 칸 (이번 달만)
   - 설정은 달력 화면 오른쪽 위 톱니바퀴: 한 달 예산 + 색상(코발트·딥 틸·바이올렛) + 백업(내보내기/가져오기)
   - 경고: 60% 넘으면 주황, 80% 넘으면 빨강 (색상을 바꿔도 고정)
   - 손가락으로 확대 안 됨 (두 손가락·두 번 탭 확대 막음, 입력칸 글자는 16px 이상이라 누를 때 자동 확대도 없음)
@@ -162,6 +163,8 @@
   .row .amt{font-weight:600}
   .empty{font-size:14px;color:var(--sub);padding:4px 0}
 
+  .daily-amt{font-size:26px;font-weight:800;letter-spacing:-.035em;margin-top:2px}
+  .daily-amt small{font-size:14px;font-weight:500;color:var(--sub);margin-left:6px;letter-spacing:0}
   .crow{padding:8px 0}
   .crow .top2{display:flex;justify-content:space-between;font-size:15px}
   .crow .top2 span:last-child{font-weight:600}
@@ -380,6 +383,8 @@
     <h2>카테고리별</h2>
     <div id="catList"></div>
   </section>
+
+  <section class="card" id="daily" hidden></section>
 
 </main>
 
@@ -638,16 +643,11 @@ function renderMonth(){
     const pct = total / state.budget * 100, remain = state.budget - total;
     setState(sm, pct);
     h += `<div class="gauge" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100" aria-label="예산 사용률"><i style="width:${Math.min(pct,100)}%"></i><b style="left:60%"></b><b style="left:80%"></b></div>
-          <div class="gline"><span>예산 ${won(state.budget)}</span><strong>${Math.round(pct)}% 사용</strong></div>`;
+          <div class="gline"><span>남은 예산 ${won(Math.max(remain, 0))}</span><strong>${Math.round(pct)}% 사용</strong></div>`;
     if (remain < 0){
       h += `<p class="note alert">예산보다 ${won(-remain)} 더 썼어요</p>`;
-    } else {
-      let t = `남은 예산 ${won(remain)}`;
-      if (isCur){
-        const last = new Date(vy, vm, 0).getDate(), left = last - now.getDate() + 1;
-        t += ` · 남은 ${left}일 동안 하루 ${won(Math.floor(remain/left))}`;
-      }
-      h += `<p class="note${pct >= WARN ? ' alert' : ''}">${pct >= DANGER ? '예산의 80%를 넘었어요. ' : pct >= WARN ? '예산의 60%를 넘었어요. ' : ''}${t}</p>`;
+    } else if (pct >= WARN){
+      h += `<p class="note alert">예산의 ${pct >= DANGER ? 80 : 60}%를 넘었어요</p>`;
     }
   } else {
     sm.classList.remove('is-ok','is-warn','is-over');
@@ -698,6 +698,16 @@ function renderMonth(){
   $('#catList').innerHTML = byCat.length
     ? byCat.map(([c,v]) => `<div class="crow"><div class="top2"><span>${c}</span><span><small>${v/total < 0.01 ? '1% 미만' : Math.round(v/total*100) + '%'}</small>${won(v)}</span></div><div class="track"><i style="width:${v/byCat[0][1]*100}%"></i></div></div>`).join('')
     : '<p class="empty">아직 기록이 없어요</p>';
+
+  /* 남은 날 동안 하루에 쓸 수 있는 금액 (이번 달만) */
+  const dy = $('#daily');
+  dy.hidden = !(state.budget && isCur);
+  if (!dy.hidden){
+    const remain = state.budget - total, left = new Date(vy, vm, 0).getDate() - now.getDate() + 1;
+    dy.innerHTML = `<p class="eyebrow">남은 ${left}일 동안 하루</p>` + (remain > 0
+      ? `<p class="daily-amt">${won(Math.floor(remain / left))}<small>까지 쓸 수 있어요</small></p>`
+      : `<p class="daily-amt">0원<small>예산을 다 썼어요</small></p>`);
+  }
 
   $('#budgetVal').textContent = state.budget ? won(state.budget) : '정하지 않음';
 }
