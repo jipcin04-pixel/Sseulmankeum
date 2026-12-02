@@ -863,8 +863,8 @@ function startIntro(){
     s => { const E = [['식비 · 점심', '12,000'], ['교통', '1,450'], ['구독 · 음악', '10,900']];
       s.innerHTML = `<div class="i-vis"><div class="i-big"><div class="i-ents">${E.map((e, j) => `<div class="i-ent i-a" style="--d:${j * 220}ms"><span>${e[0]}</span><b>${e[1]}원</b></div>`).join('')}</div><div class="i-g"><i></i></div><div class="i-gl"><span>380,000원 사용</span><span>38%</span></div></div></div>` + txt(1, 500);
       fill(s, 38, 750); },
-    s => { s.innerHTML = `<div class="i-vis"><div class="i-big"><small>이번 달 사용</small><strong><span class="n">38</span>%</strong><div class="i-g"><i style="width:38%"></i></div><div class="i-gl"><span>280,000원 남음</span><span>22일째</span></div></div></div>` + txt(2, 300);
-      fill(s, 72, 250); countUp(s.querySelector('.n'), 72, 1200, 38, n => n); later(() => { s.querySelector('strong').style.color = 'var(--warn-text)'; }, 1000); }
+    s => { s.innerHTML = `<div class="i-vis"><div class="i-big"><small>이번 달 사용</small><strong><span class="n">38</span>%</strong><div class="i-g"><i style="width:38%"></i></div><div class="i-gl"><span>남은 예산 280,000원</span><span>720,000원 사용</span></div><div class="g-day"><span>남은 30일 동안 하루</span><b>9,333원</b></div></div></div>` + txt(2, 300);
+      fill(s, 72, 250); countUp(s.querySelector('.n'), 72, 1200, 38, n => n); later(() => { s.querySelector('strong').style.color = 'var(--warn-text)'; }, 1000); later(() => s.querySelector('.g-day').classList.add('show'), 1500); }
   ];
   const show = k => {
     clear(); i = k;
