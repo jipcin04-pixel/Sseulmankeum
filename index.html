@@ -124,6 +124,7 @@
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(440px,calc(100% - 32px));transform:translate(-50%,140%);background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(21,23,27,.12),0 1px 0 var(--line) inset;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;visibility:hidden;text-align:left;z-index:10}
   .toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
   .toast p{font-size:15px}
+  .toast[data-mode="saved"]{border:2px solid var(--ink);text-align:center;width:auto;min-width:160px}
   .toast small{display:block;margin-top:4px;font-size:13px;color:var(--sub)}
   .toast .mini{margin-top:10px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
   .toast .mini i{display:block;height:100%;background:var(--state,var(--accent))}
@@ -872,7 +873,7 @@ $('#bCancel').onclick = goBack;
 $('#bSave').onclick = () => { const n = num($('#bAmt').value); if (!n) return; state.budget = n; save(); renderMonth(); closeAll(); savedToast(); };
 [editSheet, budgetSheet, moreSheet, setSheet, catSheet].forEach(d => {
   const out = () => [setSheet, budgetSheet, catSheet].includes(d) && nav.length ? goBack() : hideSheet(d);
-  d.addEventListener('click', e => { if (e.target === d) out(); });
+  d.addEventListener('click', e => { if (e.target !== d) return; if ((d === budgetSheet || d === catSheet) && nav.length) closeAll(); else out(); });   // 예산·카테고리는 바깥을 누르면 바로 달력으로
   d.addEventListener('cancel', e => { e.preventDefault(); out(); });   // Esc
 });
 
