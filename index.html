@@ -23,6 +23,9 @@
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
   - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
+  - 예산 입력 화면은 키패드가 자동으로 안 뜸 (숫자 칸을 누르면 뜸)
+  - 첫 실행 소개: 로고를 2초 보여준 뒤 저절로 넘어가고, 게이지 설명 3장 → 예산 정하기
+    (건너뛰기 없음, 사용자마다 한 번만: ssulmankum.intro 표시. 이미 기록이 있으면 안 나옴)
 
   [같이 필요한 파일] manifest.json, sw.js, apple-touch-icon.png, icon-180/192/512.png, icon-maskable-512.png
 -->
@@ -192,11 +195,61 @@
     .date:hover{background:var(--line)}
   }
 
-  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+  /* ── 첫 실행 소개 (사용자마다 처음 한 번만) ── */
+  .intro{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 24px calc(env(safe-area-inset-bottom) + 24px);transition:opacity .3s}
+  .intro.i-out{opacity:0}
+  .i-stage{flex:1;position:relative;overflow:hidden;margin:0 -24px;padding:52px 24px 0;touch-action:pan-y}
+  .i-step{height:100%;display:flex;flex-direction:column;transition:opacity .35s,transform .35s}
+  .i-step.i-leave{opacity:0;transform:translateY(-14px)}
+  .i-vis{flex:1;display:grid;place-items:center;min-height:0}
+  .i-a{animation:iUp .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+  @keyframes iUp{from{opacity:0;transform:translateY(18px)}}
+  .i-h{font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.28}
+  .i-p{font-size:15px;color:var(--sub);line-height:1.6;margin-top:10px}
+  .i-p b{font-weight:700}
+  .i-o{color:var(--warn-text)}
+  .i-r{color:var(--over)}
+  .i-foot{display:flex;align-items:center;gap:16px;padding-top:18px}
+  .i-dots{display:flex;gap:6px;flex:1}
+  .i-dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s,background .3s}
+  .i-dots i.on{width:20px;background:var(--accent)}
+  .i-next{height:54px;padding:0 28px;border-radius:15px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;transition:transform .12s}
+  .i-next:active{transform:scale(.97)}
+  .i-next.last{flex:2}
+  .i-g{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+  .i-g i{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width 1.2s cubic-bezier(.2,.8,.2,1),background .35s}
+  .i-g i.warn{background:var(--warn)}
+  .i-gl{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:8px}
+  .i-big{width:100%}
+  .i-big small{font-size:14px;color:var(--sub)}
+  .i-big strong{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;margin:4px 0 22px;transition:color .35s}
+  .i-big strong em{font-style:normal;color:var(--accent);font-size:.7em;margin-right:4px}
+  .i-ents{display:grid;gap:8px;margin-bottom:22px}
+  .i-ent{display:flex;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px}
+  .i-ent b{font-weight:700}
+  .i-spl{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:48px}
+  .i-lb{font-size:64px;font-weight:800;letter-spacing:-.055em;line-height:1}
+  .i-lb span{display:inline-block;animation:iDrop .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d)}
+  .i-lb .c,.i-lb .dt{color:var(--accent)}
+  .i-lb .dt{animation:iDrop .7s cubic-bezier(.2,1.5,.4,1) .45s both,iHop .45s ease-out .95s}
+  @keyframes iDrop{from{opacity:0;transform:translateY(-46px)}}
+  @keyframes iHop{40%{transform:translateY(-16px)}}
+  .i-spl .i-g{width:150px;height:6px;margin:18px 0 6px}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}.intro *{animation:none !important}}
   @media (min-width:720px){ .entry{padding-bottom:16vh} }
 </style>
 </head>
 <body>
+
+<!-- ───────── 첫 실행 소개: 로고 → 설명 3장 (처음 한 번만) ───────── -->
+<section id="intro" class="intro" hidden aria-label="쓸만큼 소개">
+  <div class="i-stage" id="iStage"></div>
+  <div class="i-foot" id="iFoot" hidden>
+    <div class="i-dots" id="iDots"><i></i><i></i><i></i></div>
+    <button class="i-next" id="iNext" type="button">다음</button>
+  </div>
+</section>
 
 <!-- ───────── 처음 한 번: 예산 정하기 ───────── -->
 <main id="setup" class="view" hidden>
@@ -669,8 +722,81 @@ sGo.addEventListener('click', () => {
   state.budget = n; save();
   showHome();
 });
+function showSetup(){ $('#setup').hidden = false; sizeAmt(sAmt); }   // 키패드는 숫자 칸을 눌렀을 때만
+
+/* 첫 실행 소개: 로고가 크게 나왔다가 저절로 넘어가고, 설명 3장 뒤 예산 정하기로 */
+const INTRO_KEY = 'ssulmankum.intro';
+function introSeen(){ try { return localStorage.getItem(INTRO_KEY) === '1'; } catch(e){ return true; } }
+function startIntro(){
+  const box = $('#intro'), stage = $('#iStage'), foot = $('#iFoot'), next = $('#iNext'), dots = [...$('#iDots').children];
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers = [], i = -1, done = false;
+  const later = (f, ms) => timers.push(setTimeout(f, RM ? Math.min(ms, 50) : ms));
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const countUp = (el, to, ms, from = 0, fmt = n => NUM.format(n)) => {
+    if (RM) { el.textContent = fmt(to); return; }
+    const t0 = performance.now();
+    const tick = now => { const p = Math.min(1, (now - t0) / ms); el.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1 && el.isConnected) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  const fill = (s, to, delay) => later(() => { const g = s.querySelector('.i-g i'); g.style.width = to + '%'; if (to >= 70) later(() => g.classList.add('warn'), 750); }, delay);
+  const COPY = [
+    ['한 달에 쓸 만큼,<br>먼저 정해요', '항목마다 나누지 않아요.<br>이번 달 예산 하나만 정하면 돼요.'],
+    ['쓸 때마다<br>금액만 적어요', '금액 넣고 카테고리 한 번 누르면 끝.'],
+    ['남은 만큼 보면서<br>써요', '70%를 넘으면 <b class="i-o">주황</b>, 다 쓰면 <b class="i-r">빨강</b>으로 알려줘요.']
+  ];
+  const txt = (k, d) => `<div class="i-a" style="--d:${d}ms"><h2 class="i-h">${COPY[k][0]}</h2><p class="i-p">${COPY[k][1]}</p></div>`;
+  const STEPS = [
+    s => { s.innerHTML = `<div class="i-vis"><div class="i-big i-a"><small>이번 달 예산</small><strong><em>₩</em><span class="n">0</span></strong><div class="i-g"><i></i></div><div class="i-gl"><span>0원 사용</span><span>100%</span></div></div></div>` + txt(0, 350);
+      countUp(s.querySelector('.n'), 1000000, 1200); },
+    s => { const E = [['식비 · 점심', '12,000'], ['교통', '1,450'], ['구독 · 음악', '10,900']];
+      s.innerHTML = `<div class="i-vis"><div class="i-big"><div class="i-ents">${E.map((e, j) => `<div class="i-ent i-a" style="--d:${j * 220}ms"><span>${e[0]}</span><b>${e[1]}원</b></div>`).join('')}</div><div class="i-g"><i></i></div><div class="i-gl"><span>380,000원 사용</span><span>38%</span></div></div></div>` + txt(1, 500);
+      fill(s, 38, 750); },
+    s => { s.innerHTML = `<div class="i-vis"><div class="i-big"><small>이번 달 사용</small><strong><span class="n">38</span>%</strong><div class="i-g"><i style="width:38%"></i></div><div class="i-gl"><span>280,000원 남음</span><span>22일째</span></div></div></div>` + txt(2, 300);
+      fill(s, 72, 250); countUp(s.querySelector('.n'), 72, 1200, 38, n => n); later(() => { s.querySelector('strong').style.color = 'var(--warn-text)'; }, 1000); }
+  ];
+  const show = k => {
+    clear(); i = k;
+    stage.innerHTML = '<div class="i-step"></div>';
+    STEPS[k](stage.firstChild);
+    foot.hidden = false;
+    dots.forEach((d, j) => d.classList.toggle('on', j === k));
+    next.textContent = k === STEPS.length - 1 ? '시작하기' : '다음';
+    next.classList.toggle('last', k === STEPS.length - 1);
+  };
+  const go = () => {
+    if (i === -2) return;   // 로고가 사라지는 중
+    if (i === -1) {   // 로고 화면 → 첫 설명은 살짝 사라지며 넘어가요
+      clear(); i = -2;
+      const sp = stage.firstChild; sp.classList.add('i-leave');
+      setTimeout(() => show(0), RM ? 0 : 350);
+    } else if (i < STEPS.length - 1) show(i + 1);
+    else finish();
+  };
+  const finish = () => {
+    if (done) return; done = true; clear();
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch(e){}
+    box.classList.add('i-out');
+    setTimeout(() => { box.hidden = true; showSetup(); }, RM ? 0 : 300);
+  };
+  next.addEventListener('click', go);
+  let x0 = null;
+  stage.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  stage.addEventListener('pointerup', e => {
+    if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (i < 0) return;                                 // 로고 화면은 2초 동안 그대로 보여줘요
+    if (dx < -50) go(); else if (dx > 50 && i > 0) show(i - 1);
+  });
+  // 로고 화면
+  stage.innerHTML = `<div class="i-step"><div class="i-spl"><div class="i-lb" role="img" aria-label="쓸만큼">${['쓸', '만', '큼'].map((c, j) => `<span class="${j ? '' : 'c'}" style="--d:${j * 120}ms">${c}</span>`).join('')}<span class="dt">.</span></div><div class="i-g"><i></i></div><p class="i-p i-a" style="--d:900ms">이번 달, 쓸 만큼만</p></div></div>`;
+  fill(stage.firstChild, 60, 600);
+  box.hidden = false;
+  later(go, 2000);   // 로고는 무조건 2초 보여주고 저절로 넘어가요
+}
+
 if (state.budget) showHome();
-else { $('#setup').hidden = false; sizeAmt(sAmt); sAmt.focus(); }
+else if (!state.expenses.length && !introSeen()) startIntro();
+else showSetup();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   navigator.serviceWorker.register('sw.js').catch(() => {});
