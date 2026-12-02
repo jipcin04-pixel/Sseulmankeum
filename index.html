@@ -23,6 +23,7 @@
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
   - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
+  - 설정 맨 위 '사용법 보기': 앱 화면이 스스로 움직이며 예산 정하기 → 지출 입력 → 소비 보기를 보여줌 (닫기 가능)
   - 설정은 달력 화면 오른쪽 위 톱니바퀴: 한 달 예산 + 색상(코발트·딥 틸·바이올렛) + 백업(내보내기/가져오기)
   - 경고: 60% 넘으면 주황, 80% 넘으면 빨강 (색상을 바꿔도 고정)
   - 손가락으로 확대 안 됨 (두 손가락·두 번 탭 확대 막음, 입력칸 글자는 16px 이상이라 누를 때 자동 확대도 없음)
@@ -181,7 +182,7 @@
   .sheet .actions{display:flex;gap:8px;margin-top:6px}
   .sheet .actions .primary{flex:1}
   .sheet .actions.two button{flex:1;color:var(--ink)}
-  .sheet .set{border-top:0;padding-top:4px}
+  .sheet .set:first-of-type{border-top:0;padding-top:4px}
   .set-block{border-top:1px solid var(--line);margin-top:6px;padding-top:14px}
   .set-block>p:first-child{font-size:15px;margin-bottom:10px}
   .set-block+.set-block{margin-top:16px}
@@ -249,6 +250,27 @@
   @keyframes iHop{40%{transform:translateY(-16px)}}
   .i-spl .i-g{width:150px;height:6px;margin:18px 0 6px}
 
+  /* ── 사용법 보기 (설정에서 언제든) ── */
+  .g-close{position:absolute;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--sub)}
+  .g-close svg{width:22px;height:22px}
+  .g-cap{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:10px}
+  .g-mini{width:100%;background:var(--surface);border-radius:22px;padding:22px 18px 18px;border:1px solid var(--line);position:relative}
+  .g-q{text-align:center;font-weight:700;font-size:16px}
+  .g-amt{font-size:36px;font-weight:800;text-align:center;margin:12px 0 16px;letter-spacing:-.035em;min-height:46px}
+  .g-amt em{font-style:normal;color:var(--accent);font-size:.75em;margin-right:4px}
+  .g-caret{display:inline-block;width:3px;height:.85em;background:var(--accent);margin-left:4px;vertical-align:-.06em;border-radius:2px;animation:gBlink 1s steps(1) infinite}
+  @keyframes gBlink{50%{opacity:0}}
+  .g-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+  .g-chips span{font-size:13px;height:34px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;transition:all .2s}
+  .g-chips span.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+  .g-btn{height:46px;border-radius:13px;background:var(--line);color:var(--sub);display:grid;place-items:center;font-weight:700;font-size:15px;transition:background .25s,color .25s,transform .12s}
+  .g-btn.ready{background:var(--ink);color:#fff}
+  .g-btn.press{transform:scale(.95)}
+  .g-toast{position:absolute;left:50%;bottom:-22px;transform:translate(-50%,10px);opacity:0;background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;white-space:nowrap;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+  .g-toast.show{opacity:1;transform:translate(-50%,0)}
+  .g-pct{font-size:48px;font-weight:800;text-align:center;letter-spacing:-.04em;margin:6px 0 12px;transition:color .35s}
+  .g-pct.warn{color:var(--warn-text)}
+
   @media (prefers-reduced-motion:reduce){*{transition:none !important}.intro *{animation:none !important}}
   @media (min-width:720px){ .entry{padding-bottom:16vh} }
 </style>
@@ -257,6 +279,16 @@
 <body>
 
 <!-- ───────── 첫 실행 소개: 로고 → 설명 3장 (처음 한 번만) ───────── -->
+<!-- ───────── 사용법 보기: 앱 화면이 스스로 움직이며 보여줌 ───────── -->
+<section id="guide" class="intro" hidden aria-label="사용법">
+  <button class="g-close" id="gClose" type="button" aria-label="닫기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="i-stage" id="gStage"></div>
+  <div class="i-foot">
+    <div class="i-dots" id="gDots"><i></i><i></i><i></i></div>
+    <button class="i-next" id="gNext" type="button">다음</button>
+  </div>
+</section>
+
 <section id="intro" class="intro" hidden aria-label="쓸만큼 소개">
   <div class="i-stage" id="iStage"></div>
   <div class="i-foot" id="iFoot" hidden>
@@ -366,6 +398,7 @@
 <!-- 설정: 한 달 예산 · 백업 -->
 <dialog class="sheet" id="setSheet">
   <h3>설정</h3>
+  <button class="set" id="guideRow" type="button"><span>사용법 보기</span><span aria-hidden="true">›</span></button>
   <button class="set" id="budgetRow" type="button"><span>한 달 예산</span><span><span id="budgetVal"></span> ›</span></button>
   <div class="set-block">
     <p>색상</p>
@@ -840,6 +873,49 @@ function startIntro(){
   box.hidden = false;
   later(go, 2000);   // 로고는 무조건 2초 보여주고 저절로 넘어가요
 }
+
+/* 사용법 보기 (설정 → 사용법 보기). 닫으면 원래 화면 그대로 */
+const guide = $('#guide'), gStage = $('#gStage'), gNext = $('#gNext'), gDots = [...$('#gDots').children];
+let gTimers = [], gi = 0;
+const gLater = (f, ms) => gTimers.push(setTimeout(f, matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 50) : ms));
+const gClear = () => { gTimers.forEach(clearTimeout); gTimers = []; };
+const gType = (el, str, delay, ms) => { for (let j = 0; j < str.length; j++) gLater(() => { el.textContent = str.slice(0, j + 1); }, delay + j * ms); };
+const gPress = (b, t) => { gLater(() => b.classList.add('press'), t); gLater(() => b.classList.remove('press'), t + 150); };
+const G_COPY = [
+  ['한 달에 쓸 만큼,<br>먼저 정해요', '항목마다 나누지 않아요.<br>이번 달 예산 하나만 정하면 돼요.'],
+  ['쓸 때마다<br>금액만 적어요', '금액 넣고 카테고리 한 번 누르면 끝.'],
+  ['남은 만큼 보면서<br>써요', '60%를 넘으면 <b class="i-o">주황</b>, 80%를 넘으면 <b class="i-r">빨강</b>으로 알려줘요.']
+];
+const gTxt = k => `<div class="i-a" style="--d:250ms"><h2 class="i-h">${G_COPY[k][0]}</h2><p class="i-p">${G_COPY[k][1]}</p></div>`;
+const G_STEPS = [
+  s => { s.innerHTML = `<div class="i-vis"><div style="width:100%"><p class="g-cap i-a">한 달 예산 정하기</p><div class="g-mini i-a" style="--d:80ms"><p class="g-q">한 달에 얼마까지 쓸까요?</p><div class="g-amt"><em>₩</em><span class="ty"></span><b class="g-caret"></b></div><div class="g-btn">시작하기</div></div></div></div>` + gTxt(0);
+    gType(s.querySelector('.ty'), '1,000,000', 500, 95); const b = s.querySelector('.g-btn'); gLater(() => b.classList.add('ready'), 1400); gPress(b, 1900); },
+  s => { s.innerHTML = `<div class="i-vis"><div style="width:100%"><p class="g-cap i-a">지출 입력</p><div class="g-mini i-a" style="--d:80ms"><div class="g-amt"><em>₩</em><span class="ty"></span><b class="g-caret"></b></div><div class="g-chips"><span>식비</span><span>교통</span><span>구독</span><span>공과금</span><span>생활</span><span>기타</span></div><div class="g-btn">지출 입력</div><div class="g-toast">식비 12,000원 기록했어요</div></div></div></div>` + gTxt(1);
+    gType(s.querySelector('.ty'), '12,000', 450, 110); const b = s.querySelector('.g-btn');
+    gLater(() => { s.querySelector('.g-chips span').classList.add('on'); b.classList.add('ready'); }, 1300); gPress(b, 1900); gLater(() => s.querySelector('.g-toast').classList.add('show'), 2050); },
+  s => { s.innerHTML = `<div class="i-vis"><div style="width:100%"><p class="g-cap i-a">이번 달 소비 보기</p><div class="g-mini i-a" style="--d:80ms"><p class="g-q" style="color:var(--sub);font-weight:500;font-size:14px">12월 예산 사용</p><div class="g-pct"><span class="n">0</span>%</div><div class="i-g"><i></i></div><div class="i-gl"><span>720,000원 사용</span><span>280,000원 남음</span></div></div></div></div>` + gTxt(2);
+    const n = s.querySelector('.n'), g = s.querySelector('.i-g i');
+    for (let v = 0; v <= 72; v += 4) gLater(() => { n.textContent = v; }, 300 + v * 15);
+    gLater(() => { n.textContent = 72; }, 1450);
+    gLater(() => { g.style.width = '72%'; }, 300); gLater(() => { g.classList.add('warn'); s.querySelector('.g-pct').classList.add('warn'); }, 1000); }
+];
+function gShow(k){
+  gClear(); gi = k;
+  gStage.innerHTML = '<div class="i-step"></div>';
+  G_STEPS[k](gStage.firstChild);
+  gDots.forEach((d, j) => d.classList.toggle('on', j === k));
+  gNext.textContent = k === G_STEPS.length - 1 ? '닫기' : '다음';
+  gNext.classList.toggle('last', k === G_STEPS.length - 1);
+}
+function closeGuide(){ gClear(); guide.hidden = true; gStage.innerHTML = ''; }
+function openGuide(){ guide.hidden = false; gShow(0); }
+gNext.onclick = () => gi < G_STEPS.length - 1 ? gShow(gi + 1) : closeGuide();
+$('#gClose').onclick = closeGuide;
+{ let x0 = null;
+  gStage.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  gStage.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (dx < -50 && gi < G_STEPS.length - 1) gShow(gi + 1); else if (dx > 50 && gi > 0) gShow(gi - 1); }); }
+$('#guideRow').onclick = () => { setSheet.close(); openGuide(); };
 
 if (state.budget) showHome();
 else if (!state.expenses.length && !introSeen()) startIntro();
