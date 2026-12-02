@@ -27,6 +27,7 @@
   - 확인용 주소: 끝에 ?test (예: sseulmankeum.pages.dev/?test). 진짜 기록과 따로, 열 때마다 처음부터
   - 설정 맨 위 '사용법 보기': 앱 화면이 스스로 움직이며 예산 정하기 → 지출 입력 → 소비 보기를 보여줌 → 카테고리 바꾸기 (가운데 작은 카드, 바깥 누르면 닫힘)
   - 달력 화면: 게이지 아래 '남은 예산', 카테고리별 아래 '남은 N일 동안 하루' 칸 (이번 달만)
+  - 설정에서 연 화면(한 달 예산·카테고리·사용법)은 왼쪽 위 ‹ 또는 휴대폰 뒤로 버튼으로 설정에 돌아감, 저장하면 '저장됨!' 알림, 시트는 아래로 내려가며 닫힘
   - 설정은 달력 화면 오른쪽 위 톱니바퀴: 한 달 예산 + 색상(코발트·딥 틸·바이올렛) + 백업(내보내기/가져오기)
   - 경고: 60% 넘으면 주황, 80% 넘으면 빨강 (색상을 바꿔도 고정)
   - 손가락으로 확대 안 됨 (두 손가락·두 번 탭 확대 막음, 입력칸 글자는 16px 이상이라 누를 때 자동 확대도 없음)
@@ -185,6 +186,19 @@
   /* ── 시트 ── */
   dialog.sheet{border:0;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);margin:auto auto 0;width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;background:var(--surface);color:var(--ink)}
   dialog.sheet::backdrop{background:rgba(21,23,27,.35)}
+  dialog.sheet[open]{animation:shUp .3s cubic-bezier(.2,.8,.2,1)}
+  dialog.sheet[open]::backdrop{animation:bdIn .3s}
+  dialog.sheet.closing{animation:shDown .22s ease-in forwards}
+  dialog.sheet.closing::backdrop{animation:bdOut .22s forwards}
+  @keyframes shUp{from{transform:translateY(100%)}}
+  @keyframes shDown{to{transform:translateY(100%)}}
+  @keyframes bdIn{from{opacity:0}}
+  @keyframes bdOut{to{opacity:0}}
+  .sh-h{display:flex;align-items:center}
+  .sh-back{width:40px;height:40px;margin:-10px 2px -10px -12px;display:grid;place-items:center;border-radius:12px;color:var(--ink)}
+  .sh-back svg{width:22px;height:22px}
+  .g-back{position:absolute;top:8px;left:8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink)}
+  .g-back svg{width:22px;height:22px}
   .sheet h3{font-size:17px;font-weight:600;margin-bottom:16px}
   .sheet .stack{display:flex;flex-direction:column;gap:12px}
   .sheet .big{height:56px;font-size:24px;font-weight:700}
@@ -267,7 +281,7 @@
   .g-dim{position:fixed;inset:0;z-index:29;background:rgba(21,23,27,.35)}
   #guide{inset:0 14px;height:fit-content;max-height:calc(100dvh - 28px);margin:auto;max-width:400px;border-radius:26px;padding:16px 20px 20px;box-shadow:0 16px 48px rgba(21,23,27,.22)}
   #guide .g-close{top:8px;right:8px}
-  #guide .i-stage{flex:none;min-height:430px;margin:0 -20px;padding:30px 20px 0}
+  #guide .i-stage{flex:none;min-height:430px;margin:0 -20px;padding:40px 20px 0}
   #guide .i-step{height:auto}
   #guide .i-vis{flex:none;min-height:254px;margin-bottom:34px}
   #guide .i-h{font-size:22px}
@@ -295,7 +309,7 @@
   .g-day.show{opacity:1;transform:none}
   .g-day b{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
 
-  @media (prefers-reduced-motion:reduce){*{transition:none !important}.intro *{animation:none !important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}.intro *{animation:none !important}dialog.sheet,dialog.sheet::backdrop{animation:none !important}}
   @media (min-width:720px){ .entry{padding-bottom:16vh} }
 </style>
 <script>/* 고른 색상을 화면이 그려지기 전에 먼저 적용 */try{var c={teal:['#0B7A84','#E2F2F3'],violet:['#5A45D6','#EEEBFC']}[localStorage.getItem('ssulmankum.color')];if(c){document.documentElement.style.setProperty('--accent',c[0]);document.documentElement.style.setProperty('--accent-soft',c[1]);}}catch(e){}</script>
@@ -306,6 +320,7 @@
 <!-- ───────── 사용법 보기: 앱 화면이 스스로 움직이며 보여줌 ───────── -->
 <div class="g-dim" id="gDim" hidden></div>
 <section id="guide" class="intro" hidden aria-label="사용법">
+  <button class="g-back" id="gBack" type="button" aria-label="설정으로 돌아가기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
   <button class="g-close" id="gClose" type="button" aria-label="닫기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="i-stage" id="gStage"></div>
   <div class="i-foot">
@@ -449,7 +464,7 @@
 
 <!-- 자주 쓰는 카테고리 5개 고르기 -->
 <dialog class="sheet" id="catSheet">
-  <h3 tabindex="-1" autofocus style="outline:none">자주 쓰는 카테고리</h3>
+  <h3 class="sh-h" tabindex="-1" autofocus style="outline:none"><button class="sh-back" type="button" aria-label="설정으로 돌아가기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>자주 쓰는 카테고리</h3>
   <p class="fine" id="pickHint" style="margin:-8px 0 14px"></p>
   <div class="cats" id="pickCats"></div>
   <div class="actions" style="margin-top:16px">
@@ -460,7 +475,7 @@
 
 <!-- 예산 설정 -->
 <dialog class="sheet" id="budgetSheet">
-  <h3>한 달 예산</h3>
+  <h3 class="sh-h" tabindex="-1" autofocus style="outline:none"><button class="sh-back" type="button" aria-label="설정으로 돌아가기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>한 달 예산</h3>
   <div class="stack">
     <input id="bAmt" name="budget" class="field big" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="예: 1,000,000" aria-label="한 달 예산">
     <p class="fine" style="margin-top:0">매달 1일부터 말일까지 이 금액을 기준으로 계산해요. 60%를 넘으면 주황색, 80%를 넘으면 빨간색으로 바뀌어요.</p>
@@ -558,7 +573,7 @@ function pickMore(selected, onPick){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.textContent = c;
     b.setAttribute('role','radio'); b.setAttribute('aria-checked', c === selected);
-    b.onclick = () => { moreSheet.close(); onPick(c, true); };
+    b.onclick = () => { hideSheet(moreSheet); onPick(c, true); };
     box.append(b);
   });
   moreSheet.showModal();
@@ -645,6 +660,7 @@ function popToast(html, mode, ms){
 let lastDeleted = null;
 toast.addEventListener('click', () => {
   toast.classList.remove('show');
+  if (toast.dataset.mode === 'saved') return;
   if (toast.dataset.mode === 'undo'){
     if (lastDeleted){ state.expenses.push(lastDeleted); save(); selDay = lastDeleted.date; lastDeleted = null; renderMonth(); }
     return;
@@ -691,7 +707,7 @@ function renderMonth(){
     h += `<button class="ghost" type="button" id="setBudget">한 달 예산 정하기</button>`;
   }
   sm.innerHTML = h;
-  const sb = $('#setBudget'); if (sb) sb.onclick = openBudget;
+  const sb = $('#setBudget'); if (sb) sb.onclick = () => { openBudget(false); pushNav(() => hideSheet(budgetSheet)); };
 
   /* 달력 */
   const byDay = {};
@@ -771,18 +787,18 @@ $('#eSave').onclick = () => {
   const e = state.expenses.find(x => x.id === editId), n = num($('#eAmt').value), d = $('#eDate').value;
   if (!e || !n || !d) return;
   Object.assign(e, { amount: n, cat: editCat, memo: $('#eMemo').value.trim(), date: d, ts: Date.now() });
-  save(); editSheet.close(); selDay = d; renderMonth();
+  save(); hideSheet(editSheet); selDay = d; renderMonth();
 };
 $('#eDel').onclick = () => {
   lastDeleted = state.expenses.find(x => x.id === editId) || null;
   state.expenses = state.expenses.filter(x => x.id !== editId);
-  save(); editSheet.close(); renderMonth();
+  save(); hideSheet(editSheet); renderMonth();
   if (lastDeleted){
     toast.classList.remove('is-ok','is-warn','is-over');
     popToast(`<p>${esc(lastDeleted.cat)} ${comma(lastDeleted.amount)}원을 삭제했어요</p><small>여기를 누르면 되돌려요</small>`, 'undo', 5000);
   }
 };
-$('#eCancel').onclick = () => editSheet.close();
+$('#eCancel').onclick = () => hideSheet(editSheet);
 
 /* ── 예산 시트 ── */
 const budgetSheet = $('#budgetSheet');
@@ -802,9 +818,31 @@ document.querySelectorAll('#swatches button').forEach(b => b.onclick = () => {
   applyColor(b.dataset.c);
   try { localStorage.setItem(COLOR_KEY, b.dataset.c); } catch(e){}
 });
-$('#setBtn').onclick = () => setSheet.showModal();
-function openBudget(){ $('#bAmt').value = state.budget ? comma(state.budget) : ''; budgetSheet.showModal(); }
-$('#budgetRow').onclick = () => { setSheet.close(); openBudget(); };
+
+/* ── 시트는 아래로 내려가며 닫히고, 설정에서 연 화면은 뒤로가기(휴대폰 뒤로 버튼 포함)로 설정에 돌아가요 ── */
+function hideSheet(d, then){
+  if (!d.open){ if (then) then(); return; }
+  d.classList.add('closing');
+  setTimeout(() => { d.classList.remove('closing'); d.close(); if (then) then(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
+}
+const nav = [];   // 열려 있는 화면들 { back: 한 단계 뒤로, close: 그냥 닫기 }
+function pushNav(back, close = back){ nav.push({ back, close }); history.pushState({ n: nav.length }, ''); }
+addEventListener('popstate', e => {
+  const n = (e.state && e.state.n) || 0, gone = [];
+  while (nav.length > n) gone.push(nav.pop());
+  if (gone.length === 1) gone[0].back(); else gone.forEach(g => g.close());
+});
+const goBack = () => { if (nav.length) history.back(); };
+const closeAll = () => { if (nav.length) history.go(-nav.length); };
+const savedToast = () => setTimeout(() => popToast('<p><b>저장됨!</b></p>', 'saved', 1600), 240);
+function fromSet(d, open){   // 설정 → 하위 화면: 설정이 내려가고 하위 화면이 올라옴
+  hideSheet(setSheet, open);
+  pushNav(() => hideSheet(d, () => setSheet.showModal()), () => hideSheet(d));
+}
+$('#setBtn').onclick = () => { setSheet.showModal(); pushNav(() => hideSheet(setSheet)); };
+function openBudget(withBack){ $('#bAmt').value = state.budget ? comma(state.budget) : ''; budgetSheet.querySelector('.sh-back').hidden = !withBack; budgetSheet.showModal(); }
+$('#budgetRow').onclick = () => fromSet(budgetSheet, () => openBudget(true));
+document.querySelectorAll('.sh-back').forEach(b => b.onclick = goBack);
 
 /* 자주 쓰는 카테고리: 누른 순서대로 입력 화면 1~5번째 칸이 돼요 */
 const catSheet = $('#catSheet');
@@ -822,21 +860,25 @@ function drawPicks(){
   $('#pickHint').textContent = picks.length < 5 ? `입력 화면에 보일 5개를 순서대로 눌러 주세요 (${picks.length}/5)` : '이 순서로 보여요. 다시 누르면 빠져요.';
   $('#pSave').disabled = picks.length !== 5;
 }
-$('#catRow').onclick = () => { setSheet.close(); picks = CATS.slice(0, 5); drawPicks(); catSheet.showModal(); };
-$('#pCancel').onclick = () => catSheet.close();
+$('#catRow').onclick = () => fromSet(catSheet, () => { picks = CATS.slice(0, 5); drawPicks(); catSheet.showModal(); });
+$('#pCancel').onclick = goBack;
 $('#pSave').onclick = () => {
   if (picks.length !== 5) return;
   try { localStorage.setItem(TOP_KEY, JSON.stringify(picks)); } catch(e){}
-  setTop(picks); renderHomeCats(); catSheet.close();
+  setTop(picks); renderHomeCats(); closeAll(); savedToast();
 };
 $('#bAmt').addEventListener('input', e => formatField(e.target));
-$('#bCancel').onclick = () => budgetSheet.close();
-$('#bSave').onclick = () => { const n = num($('#bAmt').value); if (!n) return; state.budget = n; save(); budgetSheet.close(); renderMonth(); };
-[editSheet, budgetSheet, moreSheet, setSheet, catSheet].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+$('#bCancel').onclick = goBack;
+$('#bSave').onclick = () => { const n = num($('#bAmt').value); if (!n) return; state.budget = n; save(); renderMonth(); closeAll(); savedToast(); };
+[editSheet, budgetSheet, moreSheet, setSheet, catSheet].forEach(d => {
+  const out = () => [setSheet, budgetSheet, catSheet].includes(d) && nav.length ? goBack() : hideSheet(d);
+  d.addEventListener('click', e => { if (e.target === d) out(); });
+  d.addEventListener('cancel', e => { e.preventDefault(); out(); });   // Esc
+});
 
 /* ── 백업 ── */
 $('#exportBtn').onclick = async () => {
-  setSheet.close();
+  closeAll();
   const name = `쓸만큼-백업-${today()}.json`;
   const data = JSON.stringify({ app: 'ssulmankum', version: 1, exportedAt: new Date().toISOString(), budget: state.budget, expenses: state.expenses }, null, 2);
   const file = new File([data], name, { type: 'application/json' });
@@ -849,7 +891,7 @@ $('#exportBtn').onclick = async () => {
   document.body.append(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 };
-$('#importBtn').onclick = () => { setSheet.close(); $('#fileIn').click(); };
+$('#importBtn').onclick = () => { $('#fileIn').click(); closeAll(); };
 $('#fileIn').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = '';
   if (!f) return;
@@ -1006,14 +1048,15 @@ function gShow(k){
 }
 function closeGuide(){ gClear(); guide.hidden = true; $('#gDim').hidden = true; gStage.innerHTML = ''; }
 function openGuide(){ $('#gDim').hidden = false; guide.hidden = false; gShow(0); }
-$('#gDim').onclick = closeGuide;
-gNext.onclick = () => gi < G_STEPS.length - 1 ? gShow(gi + 1) : closeGuide();
-$('#gClose').onclick = closeGuide;
+$('#gDim').onclick = closeAll;
+$('#gBack').onclick = goBack;
+gNext.onclick = () => gi < G_STEPS.length - 1 ? gShow(gi + 1) : closeAll();
+$('#gClose').onclick = closeAll;
 { let x0 = null;
   gStage.addEventListener('pointerdown', e => { x0 = e.clientX; });
   gStage.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
     if (dx < -50 && gi < G_STEPS.length - 1) gShow(gi + 1); else if (dx > 50 && gi > 0) gShow(gi - 1); }); }
-$('#guideRow').onclick = () => { setSheet.close(); openGuide(); };
+$('#guideRow').onclick = () => { hideSheet(setSheet, openGuide); pushNav(() => { closeGuide(); setSheet.showModal(); }, closeGuide); };
 
 if (state.budget) showHome();
 else if (!state.expenses.length && !introSeen()) startIntro();
