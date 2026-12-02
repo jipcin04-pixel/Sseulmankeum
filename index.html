@@ -284,6 +284,9 @@
   .g-toast.show{opacity:1;transform:translate(-50%,0)}
   .g-pct{font-size:48px;font-weight:800;text-align:center;letter-spacing:-.04em;margin:6px 0 12px;transition:color .35s}
   .g-pct.warn{color:var(--warn-text)}
+  .g-day{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
+  .g-day.show{opacity:1;transform:none}
+  .g-day b{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
 
   @media (prefers-reduced-motion:reduce){*{transition:none !important}.intro *{animation:none !important}}
   @media (min-width:720px){ .entry{padding-bottom:16vh} }
@@ -921,11 +924,11 @@ const G_STEPS = [
   s => { s.innerHTML = `<div class="i-vis"><div style="width:100%"><p class="g-cap i-a">지출 입력</p><div class="g-mini i-a" style="--d:80ms"><div class="g-amt"><em>₩</em><span class="ty"></span><b class="g-caret"></b></div><div class="g-chips"><span>식비</span><span>교통</span><span>구독</span><span>공과금</span><span>생활</span><span>기타</span></div><div class="g-btn">지출 입력</div><div class="g-toast">식비 12,000원 기록했어요</div></div></div></div>` + gTxt(1);
     gType(s.querySelector('.ty'), '12,000', 450, 110); const b = s.querySelector('.g-btn');
     gLater(() => { s.querySelector('.g-chips span').classList.add('on'); b.classList.add('ready'); }, 1300); gPress(b, 1900); gLater(() => s.querySelector('.g-toast').classList.add('show'), 2050); },
-  s => { s.innerHTML = `<div class="i-vis"><div style="width:100%"><p class="g-cap i-a">이번 달 소비 보기</p><div class="g-mini i-a" style="--d:80ms"><p class="g-q" style="color:var(--sub);font-weight:500;font-size:14px">12월 예산 사용</p><div class="g-pct"><span class="n">0</span>%</div><div class="i-g"><i></i></div><div class="i-gl"><span>720,000원 사용</span><span>280,000원 남음</span></div></div></div></div>` + gTxt(2);
+  s => { s.innerHTML = `<div class="i-vis"><div style="width:100%"><p class="g-cap i-a">이번 달 소비 보기</p><div class="g-mini i-a" style="--d:80ms"><p class="g-q" style="color:var(--sub);font-weight:500;font-size:14px">12월 예산 사용</p><div class="g-pct"><span class="n">0</span>%</div><div class="i-g"><i></i></div><div class="i-gl"><span>남은 예산 280,000원</span><span>720,000원 사용</span></div><div class="g-day"><span>남은 30일 동안 하루</span><b>9,333원</b></div></div></div></div>` + gTxt(2);
     const n = s.querySelector('.n'), g = s.querySelector('.i-g i');
     for (let v = 0; v <= 72; v += 4) gLater(() => { n.textContent = v; }, 300 + v * 15);
     gLater(() => { n.textContent = 72; }, 1450);
-    gLater(() => { g.style.width = '72%'; }, 300); gLater(() => { g.classList.add('warn'); s.querySelector('.g-pct').classList.add('warn'); }, 1000); }
+    gLater(() => { g.style.width = '72%'; }, 300); gLater(() => { g.classList.add('warn'); s.querySelector('.g-pct').classList.add('warn'); }, 1000); gLater(() => s.querySelector('.g-day').classList.add('show'), 1600); }
 ];
 function gShow(k){
   gClear(); gi = k;
