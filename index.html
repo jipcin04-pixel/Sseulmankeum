@@ -24,7 +24,7 @@
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
   - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
   - 확인용 주소: 끝에 ?test (예: sseulmankeum.pages.dev/?test). 진짜 기록과 따로, 열 때마다 처음부터
-  - 설정 맨 위 '사용법 보기': 앱 화면이 스스로 움직이며 예산 정하기 → 지출 입력 → 소비 보기를 보여줌 (닫기 가능)
+  - 설정 맨 위 '사용법 보기': 앱 화면이 스스로 움직이며 예산 정하기 → 지출 입력 → 소비 보기를 보여줌 (가운데 작은 카드, 바깥 누르면 닫힘)
   - 설정은 달력 화면 오른쪽 위 톱니바퀴: 한 달 예산 + 색상(코발트·딥 틸·바이올렛) + 백업(내보내기/가져오기)
   - 경고: 60% 넘으면 주황, 80% 넘으면 빨강 (색상을 바꿔도 고정)
   - 손가락으로 확대 안 됨 (두 손가락·두 번 탭 확대 막음, 입력칸 글자는 16px 이상이라 누를 때 자동 확대도 없음)
@@ -255,6 +255,15 @@
   /* ── 사용법 보기 (설정에서 언제든) ── */
   .g-close{position:absolute;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--sub)}
   .g-close svg{width:22px;height:22px}
+  /* 사용법 보기는 화면 가운데 작은 카드로 */
+  .g-dim{position:fixed;inset:0;z-index:29;background:rgba(21,23,27,.35)}
+  #guide{inset:0 14px;height:fit-content;max-height:calc(100dvh - 28px);margin:auto;max-width:400px;border-radius:26px;padding:16px 20px 20px;box-shadow:0 16px 48px rgba(21,23,27,.22)}
+  #guide .g-close{top:8px;right:8px}
+  #guide .i-stage{flex:none;min-height:430px;margin:0 -20px;padding:30px 20px 0}
+  #guide .i-step{height:auto}
+  #guide .i-vis{flex:none;min-height:254px;margin-bottom:34px}
+  #guide .i-h{font-size:22px}
+  #guide .i-p{font-size:14px;margin-top:8px}
   .g-cap{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:10px}
   .g-mini{width:100%;background:var(--surface);border-radius:22px;padding:22px 18px 18px;border:1px solid var(--line);position:relative}
   .g-q{text-align:center;font-weight:700;font-size:16px}
@@ -282,6 +291,7 @@
 
 <!-- ───────── 첫 실행 소개: 로고 → 설명 3장 (처음 한 번만) ───────── -->
 <!-- ───────── 사용법 보기: 앱 화면이 스스로 움직이며 보여줌 ───────── -->
+<div class="g-dim" id="gDim" hidden></div>
 <section id="guide" class="intro" hidden aria-label="사용법">
   <button class="g-close" id="gClose" type="button" aria-label="닫기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="i-stage" id="gStage"></div>
@@ -915,8 +925,9 @@ function gShow(k){
   gNext.textContent = k === G_STEPS.length - 1 ? '닫기' : '다음';
   gNext.classList.toggle('last', k === G_STEPS.length - 1);
 }
-function closeGuide(){ gClear(); guide.hidden = true; gStage.innerHTML = ''; }
-function openGuide(){ guide.hidden = false; gShow(0); }
+function closeGuide(){ gClear(); guide.hidden = true; $('#gDim').hidden = true; gStage.innerHTML = ''; }
+function openGuide(){ $('#gDim').hidden = false; guide.hidden = false; gShow(0); }
+$('#gDim').onclick = closeGuide;
 gNext.onclick = () => gi < G_STEPS.length - 1 ? gShow(gi + 1) : closeGuide();
 $('#gClose').onclick = closeGuide;
 { let x0 = null;
