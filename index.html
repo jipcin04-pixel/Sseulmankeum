@@ -22,7 +22,7 @@
   - 아이폰 다크 모드에서도 밝은 화면 유지, 창 안 스크롤이 뒤 화면에 안 번지게
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
-  - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번)
+  - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
 
   [같이 필요한 파일] manifest.json, sw.js, apple-touch-icon.png, icon-180/192/512.png, icon-maskable-512.png
 -->
@@ -78,7 +78,7 @@
 
   /* ── 시작 화면 ── */
   #home,#setup{min-height:100dvh;display:flex;flex-direction:column}
-  .top{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding-top:10px;min-height:54px}
   .logo{font-size:18px;font-weight:800;letter-spacing:-0.045em;line-height:1;color:var(--ink);white-space:nowrap;padding-left:2px;user-select:none;-webkit-user-select:none}
   .logo b,.logo i{color:var(--accent);font-weight:inherit;font-style:normal}
   .link{font-size:14px;color:var(--sub);min-height:44px;padding:0 2px 0 12px;display:inline-flex;gap:2px;align-items:center}
@@ -200,6 +200,9 @@
 
 <!-- ───────── 처음 한 번: 예산 정하기 ───────── -->
 <main id="setup" class="view" hidden>
+  <header class="top">
+    <span class="logo" role="img" aria-label="쓸만큼"><b>쓸</b>만큼<i>.</i></span>
+  </header>
   <section class="entry setup">
     <div class="setup-head">
       <p class="eyebrow">처음 한 번만 정하면 돼요</p>
