@@ -23,6 +23,7 @@
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
   - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
+  - 확인용 주소: 끝에 ?test (예: sseulmankeum.pages.dev/?test). 진짜 기록과 따로, 열 때마다 처음부터
   - 설정 맨 위 '사용법 보기': 앱 화면이 스스로 움직이며 예산 정하기 → 지출 입력 → 소비 보기를 보여줌 (닫기 가능)
   - 설정은 달력 화면 오른쪽 위 톱니바퀴: 한 달 예산 + 색상(코발트·딥 틸·바이올렛) + 백업(내보내기/가져오기)
   - 경고: 60% 넘으면 주황, 80% 넘으면 빨강 (색상을 바꿔도 고정)
@@ -250,6 +251,7 @@
   @keyframes iHop{40%{transform:translateY(-16px)}}
   .i-spl .i-g{width:150px;height:6px;margin:18px 0 6px}
 
+  .testmark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-50%);z-index:40;font-size:11px;color:#fff;background:rgba(21,23,27,.55);padding:3px 9px;border-radius:8px;pointer-events:none;white-space:nowrap}
   /* ── 사용법 보기 (설정에서 언제든) ── */
   .g-close{position:absolute;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--sub)}
   .g-close svg{width:22px;height:22px}
@@ -436,7 +438,13 @@
 const CATS = ['식비','교통','구독','공과금','생활','기타'];          // 화면에 보이는 6칸
 const MORE = ['카페·간식','쇼핑','의료·건강','문화·여가','경조사·선물','교육','미용','여행','기타']; // 기타를 누르면 나오는 목록
 const ALL = [...CATS.slice(0,5), ...MORE];
-const KEY = 'gagyebu.v1';   // 예전 이름 그대로 유지 (바꾸면 기존 기록을 못 읽어요)
+// 주소 끝에 ?test 를 붙이면 확인용: 진짜 기록과 따로 저장하고, 열 때마다 처음 상태(소개 → 예산 정하기)로 시작
+const TEST = new URLSearchParams(location.search).has('test');
+const KEY = TEST ? 'ssulmankum.test' : 'gagyebu.v1';   // 진짜 기록 키는 예전 이름 그대로 (바꾸면 기존 기록을 못 읽어요)
+if (TEST){
+  try { localStorage.removeItem('ssulmankum.test'); localStorage.removeItem('ssulmankum.test.intro'); } catch(e){}
+  document.body.insertAdjacentHTML('beforeend', '<div class="testmark" aria-hidden="true">확인용 · 다시 열면 처음부터</div>');
+}
 const WARN = 60, DANGER = 80;   // 60% 넘으면 주황, 80% 넘으면 빨강
 const DOW = ['일','월','화','수','목','금','토'];
 
@@ -805,7 +813,7 @@ sGo.addEventListener('click', () => {
 function showSetup(){ $('#setup').hidden = false; sizeAmt(sAmt); }   // 키패드는 숫자 칸을 눌렀을 때만
 
 /* 첫 실행 소개: 로고가 크게 나왔다가 저절로 넘어가고, 설명 3장 뒤 예산 정하기로 */
-const INTRO_KEY = 'ssulmankum.intro';
+const INTRO_KEY = TEST ? 'ssulmankum.test.intro' : 'ssulmankum.intro';
 function introSeen(){ try { return localStorage.getItem(INTRO_KEY) === '1'; } catch(e){ return true; } }
 function startIntro(){
   const box = $('#intro'), stage = $('#iStage'), foot = $('#iFoot'), next = $('#iNext'), dots = [...$('#iDots').children];

@@ -1,6 +1,6 @@
 ﻿// 앱 파일은 저장해 둔 것을 바로 보여주고(빠른 실행), 뒤에서 새 버전을 받아 다음 실행 때 반영해요.
 // 글꼴처럼 바뀌지 않는 외부 파일은 한 번 받으면 계속 저장본을 써요.
-const CACHE = 'ssulmankum-v13';
+const CACHE = 'ssulmankum-v14';
 const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
