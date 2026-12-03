@@ -23,7 +23,7 @@
   - 아이폰 다크 모드에서도 밝은 화면 유지, 창 안 스크롤이 뒤 화면에 안 번지게
   - 홈 화면 앱: 아이콘(apple-touch-icon.png 등), 오프라인 실행(sw.js), 기록 보호 요청
   - 새 버전을 올리면 앱을 두 번째 켤 때부터 반영됨
-  - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번) — 예산 입력 첫 화면에도 같은 자리에
+  - 왼쪽 위 로고: "쓸만큼." (쓸과 마침표만 코발트, 시안 5번). 2026-12-03 글자 18px → 22px — 예산 입력 첫 화면에도 같은 자리에
   - 확인용 주소: 끝에 ?test (예: sseulmankeum.pages.dev/?test). 진짜 기록과 따로, 열 때마다 처음부터
   - 설정 맨 위 '사용법 보기': 앱 화면이 스스로 움직이며 예산 정하기 → 지출 입력 → 소비 보기를 보여줌 → 카테고리 바꾸기 (가운데 작은 카드, 바깥 누르면 닫힘)
   - 달력 화면: 게이지 아래 '남은 예산', 카테고리별 아래 '남은 N일 동안 하루' 칸 (이번 달만)
@@ -38,11 +38,11 @@
   [2026-12-03 추가]
   - 예산 시작일: 설정 → 한 달 예산에서 매달 1~28일 중 고르기 (예: 월급날 25일 → 25일~다음 달 24일). 달력도 이 기간으로 보여줌
   - 경고는 원래대로 사용률 기준 (70% 노랑, 80% 주황, 90% 빨강). 날짜 기준 경고는 써 보고 되돌림 — 하루 평균보다 더 쓰는 날이 흔해서 주황이 너무 자주 뜸
-  - 입력 화면 위: '오늘 쓸 수 있는 돈' (남은 예산 ÷ 남은 날 − 오늘 쓴 돈)
+  - '오늘 쓸 수 있는 돈'은 소비 보기 화면에만 (입력 화면 위 카드는 써 보고 없앰 — 원래처럼 깔끔하게)
   - 회복 플랜: 70%를 넘으면 "남은 N일 동안 하루 얼마면 돼요" 안내 (경고색은 사용률로만)
   - 고정비·반복 지출: 설정에서 등록 → 매달 그날 자동 기록. 고정비는 기록만 하고 예산 계산에서 빠짐. 지출 수정에서도 고정비로 바꿀 수 있음
   - 아낀 돈: 지난 기간마다 아낀/넘친 금액 + 지금까지 합계. 설정의 '남은 돈 이월'을 켜면 남거나 넘친 돈이 다음 기간 예산에 더해지거나 빠짐
-  - 연속 기록: 지출을 적거나 '오늘은 안 썼어요'를 누른 날이 이어지면 N일째 표시. 어제 기록이 없으면 입력 화면에서 알려줌
+  - 연속 기록: 지출을 적거나 '오늘은 안 썼어요'를 누른 날이 이어지면 소비 보기의 '오늘 쓸 수 있는 돈' 칸에 N일째 표시. 어제 기록이 없으면 입력 화면에서 알려줌
   - 카테고리 추가: 주거·통신·보험(고정비용), 교재·동아리·모임(학생용). 기타가 20% 넘으면 자주 적은 메모와 함께 버튼으로 꺼내라고 안내
   - 저장 구조: budgetLog(예산 바뀐 기록), startDay, carry, recurring, zeroDays 추가. 백업 파일에도 같이 들어감
 
@@ -104,7 +104,7 @@
   /* ── 시작 화면 ── */
   #home,#setup{min-height:100dvh;display:flex;flex-direction:column}
   .top{display:flex;justify-content:space-between;align-items:center;padding-top:10px;min-height:54px}
-  .logo{font-size:18px;font-weight:800;letter-spacing:-0.045em;line-height:1;color:var(--ink);white-space:nowrap;padding-left:2px;user-select:none;-webkit-user-select:none}
+  .logo{font-size:22px;font-weight:800;letter-spacing:-0.045em;line-height:1;color:var(--ink);white-space:nowrap;padding-left:2px;user-select:none;-webkit-user-select:none}
   .logo b,.logo i{color:var(--accent);font-weight:inherit;font-style:normal}
   .link{font-size:14px;color:var(--sub);min-height:44px;padding:0 2px 0 12px;display:inline-flex;gap:2px;align-items:center}
   .link svg{width:16px;height:16px}
@@ -325,10 +325,6 @@
   .g-day b{font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
 
   /* ── 2026-12-03 추가 ── */
-  .todaybar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:11px 14px;margin-top:4px}
-  .todaybar .tb-l small{display:block;font-size:12px;color:var(--sub)}
-  .todaybar .tb-l b{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--state-text,var(--ink))}
-  .todaybar .tb-l em{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:1px}
   .streak{flex:none;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 10px}
   .nudge{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--accent-soft);border-radius:12px;padding:8px 8px 8px 12px;font-size:13px}
   .nudge span{flex:1}
@@ -422,7 +418,6 @@
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
   </header>
-  <div id="todayBox" hidden></div>
   <div id="nudge" hidden></div>
 
   <section class="entry">
@@ -814,24 +809,6 @@ function renderFuel(){
   fuel.hidden = false; setState(fuel, st.cls);
   fuel.firstElementChild.style.width = Math.min(st.S / st.B * 100, 100) + '%';
 }
-/* 입력 화면 위: 오늘 쓸 수 있는 돈 + 연속 기록 */
-function renderToday(){
-  const box = $('#todayBox'), st = status(curPeriod()), n = streak();
-  if (!st){ box.hidden = true; return; }
-  let small, big, em = '', cls = st.cls;
-  if (st.remain <= 0){
-    small = '이번 기간 예산'; big = st.remain < 0 ? `${won(-st.remain)} 넘었어요` : '다 썼어요';
-    em = st.leftDays > 1 ? `남은 ${st.leftDays - 1}일은 꼭 필요한 것만` : '내일부터 새 예산이에요';
-  } else if (st.todayLeft >= 0){
-    small = '오늘 쓸 수 있는 돈'; big = won(Math.floor(st.todayLeft));
-    em = st.todaySpent ? `오늘 ${won(st.todaySpent)} 썼어요` : `남은 ${st.leftDays}일 · 하루 ${won(Math.floor(st.todayCap))}씩`;
-  } else {
-    small = '오늘 쓸 수 있는 돈'; big = '₩0'; em = '';
-    em = st.leftDays > 1 ? `오늘 몫보다 ${won(-st.todayLeft)} 더 썼어요 · 내일부터 하루 ${won(Math.floor(st.remain / (st.leftDays - 1)))}` : '오늘이 이번 기간 마지막 날이에요';
-  }
-  box.className = 'todaybar ' + cls; box.hidden = false; box.setAttribute('role', 'button'); box.tabIndex = 0;
-  box.innerHTML = `<div class="tb-l"><small>${small}</small><b>${big}</b><em>${em}</em></div>${n ? `<span class="streak">${n}일째 기록 중</span>` : ''}`;
-}
 /* 어제 기록이 없으면 알려줘요 (전에 쓰던 사람만) */
 function renderNudge(){
   const box = $('#nudge'), y = ymd(addDays(new Date(), -1)), s = recordedDays();
@@ -855,9 +832,7 @@ function markZero(d){
   popToast(`<p><b>무지출 하루!</b> ${d === today() ? '오늘은' : dayLabel(d) + '은'} 안 쓴 날로 적었어요</p>${n ? `<small>${n}일째 기록 중이에요</small>` : ''}`, 'saved', 2600);
 }
 $('#zeroBtn').onclick = () => markZero(entryDate);
-$('#todayBox').onclick = () => openMonth();
-$('#todayBox').onkeydown = e => { if (e.key === 'Enter') openMonth(); };
-function renderHome(){ renderFuel(); renderToday(); renderNudge(); renderZero(); }
+function renderHome(){ renderFuel(); renderNudge(); renderZero(); }
 
 amt.addEventListener('input', () => { formatField(amt); sizeAmt(); updateAdd(); });
 amt.addEventListener('keydown', e => { if (e.key === 'Enter') memo.focus(); });
@@ -1026,9 +1001,11 @@ function renderMonth(){
   const dy = $('#daily');
   dy.hidden = !(st && isCur);
   if (!dy.hidden){
+    const n = streak(), chip = n ? `<span class="streak">${n}일째 기록 중</span>` : '';
+    const head = t => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p class="eyebrow">${t}</p>${chip}</div>`;
     dy.innerHTML = st.remain > 0
-      ? `<p class="eyebrow">오늘 쓸 수 있는 돈</p><p class="daily-amt">${won(Math.max(0, Math.floor(st.todayLeft)))}<small>남은 ${st.leftDays}일 · 하루 ${won(Math.floor(st.todayCap))}씩</small></p>`
-      : `<p class="eyebrow">남은 ${st.leftDays}일</p><p class="daily-amt">0원<small>예산을 다 썼어요</small></p>`;
+      ? head('오늘 쓸 수 있는 돈') + `<p class="daily-amt">${won(Math.max(0, Math.floor(st.todayLeft)))}<small>남은 ${st.leftDays}일 · 하루 ${won(Math.floor(st.todayCap))}씩</small></p>`
+      : head(`남은 ${st.leftDays}일`) + `<p class="daily-amt">0원<small>예산을 다 썼어요</small></p>`;
   }
 
   /* 아낀 돈: 끝난 기간마다 (기본 예산 − 쓴 돈), 기록이 있는 기간만 */
